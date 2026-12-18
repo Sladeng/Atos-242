@@ -120,6 +120,7 @@
 | produto | FK Product |
 | quantidade | int |
 | preco_unitario | decimal (vazio no formulário = preço efetivo do produto para o cliente, ver Regras derivadas) |
+| quantidade_baixada | int, nullable, não editável — unidades que saíram do estoque por este item. `null` = ainda não processado (pedido não pago); `0` = processado sem baixa (digital, sem controle de estoque, venda histórica ou tudo sob encomenda); menor que `quantidade` = parte sob encomenda. Ver RULES.md → Estoque |
 
 ## DigitalDownloadLink
 | Campo | Tipo |

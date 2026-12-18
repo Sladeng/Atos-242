@@ -60,16 +60,36 @@ class OrderItem(models.Model):
         'preço unitário', max_digits=10, decimal_places=2, blank=True,
         help_text='Deixe vazio para usar o preço do produto (varejo ou atacado, conforme o cliente).',
     )
+    # Unidades que saíram do estoque do produto por este item (RULES.md →
+    # Estoque). Null = estoque ainda não processado (pedido não pago); pode
+    # ser menor que `quantidade` quando parte é sob encomenda. Mantido por
+    # `orders.services.sincronizar_estoque`, nunca editado à mão.
+    quantidade_baixada = models.PositiveIntegerField(
+        'baixado do estoque', null=True, blank=True, editable=False,
+    )
 
     class Meta:
         verbose_name = 'item do pedido'
         verbose_name_plural = 'itens do pedido'
 
     def save(self, *args, **kwargs):
+        from .services import devolver_estoque, preco_efetivo
         if self.preco_unitario is None:
-            from .services import preco_efetivo
             self.preco_unitario = preco_efetivo(self.produto, self.pedido.cliente)
+        # Mudou produto ou quantidade depois da baixa: devolve o que saiu e
+        # deixa o item para ser processado de novo pelo sincronizar_estoque.
+        # Item processado sem baixa (0: digital, sem controle de estoque,
+        # venda histórica ou toda sob encomenda) não é reprocessado.
+        if self.quantidade_baixada and not self._state.adding:
+            anterior = OrderItem.objects.filter(pk=self.pk).values('produto_id', 'quantidade').first()
+            if anterior and (anterior['produto_id'], anterior['quantidade']) != (self.produto_id, self.quantidade):
+                devolver_estoque(self, produto_id=anterior['produto_id'])
         super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        from .services import devolver_estoque
+        devolver_estoque(self)
+        return super().delete(*args, **kwargs)
 
     @property
     def subtotal(self):

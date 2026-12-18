@@ -24,7 +24,9 @@ Backlog sequencial. Cada sessão do Claude Code deve atacar 1–3 itens marcados
 - [x] Model `OrderItem`
 - [ ] Model `DigitalDownloadLink`
 - [ ] Migrations + admin
-- [ ] Testes unitários: regra "estoque não fica negativo", "digital não tem frete"
+- [x] Baixa de estoque ao pagar, sob encomenda, devolução no cancelamento (`orders/services.py`, RULES.md → Estoque)
+- [x] Testes unitários: regra "estoque não fica negativo" (`orders/tests.py`)
+- [ ] Testes unitários: regra "digital não tem frete" (depende do cálculo de frete — Fase 5)
 
 - [x] Comando `importar_dados`: importa clientes, produtos e vendas dos CSVs em `contemplart/dados/` (pasta fora do git — dados reais de clientes)
 

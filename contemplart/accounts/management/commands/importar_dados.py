@@ -267,6 +267,9 @@ class Command(BaseCommand):
                     'produto': produto,
                     'quantidade': quantidade,
                     'preco_unitario': preco_unitario,
+                    # Venda histórica: o estoque da planilha já é o atual, a
+                    # venda não dá baixa (0 = processado, nada saiu).
+                    'quantidade_baixada': 0 if status in Order.STATUS_PAGOS else None,
                 },
             )
 

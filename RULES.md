@@ -4,8 +4,15 @@ Regras que não são óbvias a partir do código e devem ser respeitadas em qual
 
 ## Produtos
 - Produto digital nunca tem frete calculado, mesmo se estiver no mesmo carrinho de um produto físico.
-- Produto físico com `stock_quantity == 0` não pode ser comprado (exceto se decidirmos permitir "sob encomenda" — a definir).
 - Estoque físico nunca fica negativo.
+
+## Estoque (decisão de 2026-12-18)
+- O pedido dá baixa no estoque dos produtos físicos quando passa a pago (`paid`, ou já entra como `shipped`/`completed`). Pedido `pending` não reserva estoque. Implementado em `orders.services.sincronizar_estoque`, chamado ao salvar o pedido no painel.
+- **Venda sob encomenda é permitida**: se o pedido pede mais do que há (inclusive estoque 0), o pedido é aceito, o estoque para em 0 e o restante fica sob encomenda. O painel avisa quais itens ficaram sob encomenda.
+- Pedido que sai de pago (`cancelled`, ou volta a `pending`) devolve ao estoque exatamente o que tinha baixado (não as unidades sob encomenda).
+- Editar item de pedido já pago: mudar quantidade ou produto devolve a baixa antiga e baixa de novo; remover o item devolve.
+- Produto digital e produto físico sem estoque controlado (`quantidade_estoque` vazio) nunca mexem em estoque.
+- Vendas históricas (importadas pela planilha ou já pagas antes desta regra) não dão baixa: o estoque cadastrado já é o atual.
 
 ## Checkout / Pedido
 - Um pedido pode misturar itens físicos e digitais.
