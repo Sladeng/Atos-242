@@ -25,7 +25,10 @@
         </ul>
     </section>
 
-    <p><a class="button bicolor button--icon" href="{{ url_novo_pedido }}">{% icon name="plus" wrapped=1 %}Novo pedido</a></p>
+    <p>
+        <a class="button bicolor button--icon" href="{{ url_novo_pedido }}">{% icon name="plus" wrapped=1 %}Novo pedido</a>
+        {% if ver_financeiro %}<a class="button button-secondary" href="{{ url_dashboard_financeiro }}">Dashboard financeiro</a>{% endif %}
+    </p>
 
     {% if ultimos_pendentes %}
         <h3>Pedidos pendentes mais recentes</h3>

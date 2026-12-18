@@ -6,7 +6,8 @@ from django.utils import timezone
 from wagtail import hooks
 from wagtail.admin.ui.components import Component
 
-from contemplart.finance.models import AccountPayable, AccountReceivable
+from contemplart.finance.models import AccountReceivable
+from contemplart.finance.services import PERMISSOES_DASHBOARD, contas_a_pagar_vencidas
 from contemplart.orders.models import Order
 
 
@@ -36,15 +37,16 @@ class ResumoPanel(Component):
             'mes': hoje,
             'url_pedidos': reverse('order:index'),
             'url_novo_pedido': reverse('order:add'),
-            'ver_financeiro': self.user.has_perm('finance.view_accountreceivable'),
+            'ver_financeiro': self.user.has_perms(PERMISSOES_DASHBOARD),
         }
         if contexto['ver_financeiro']:
-            vencidas = AccountPayable.objects.filter(status=AccountPayable.PENDING, data_vencimento__lt=hoje)
+            vencidas = contas_a_pagar_vencidas(hoje)
             contexto.update({
                 'a_receber': AccountReceivable.objects.exclude(status=AccountReceivable.RECEIVED)
                 .aggregate(t=Sum('valor'))['t'] or 0,
                 'contas_vencidas': vencidas.count(),
                 'valor_vencido': vencidas.aggregate(t=Sum('valor'))['t'] or 0,
+                'url_dashboard_financeiro': reverse('financeiro:dashboard'),
             })
         return contexto
 

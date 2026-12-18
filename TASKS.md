@@ -35,10 +35,10 @@ Backlog sequencial. Cada sessão do Claude Code deve atacar 1–3 itens marcados
 - [x] Model `AccountReceivable` (exigiu criar `orders.Order` mínimo antes — ver nota em DATA_MODEL.md)
 - [x] Migrations + admin para os models acima
 - [x] Signal/hook: `Order.status → paid` cria `AccountReceivable` automaticamente
-- [ ] Tela/endpoint de dashboard: total a receber, total a pagar, receita do mês, contas vencidas
-- [ ] Testes: pagamento de pedido não duplica `AccountReceivable`; conta vencida aparece como `overdue`
+- [x] Tela/endpoint de dashboard: total a receber, total a pagar, receita do mês, contas vencidas (`/painel/financeiro/`, `finance/services.py`)
+- [x] Testes: pagamento de pedido não duplica `AccountReceivable`; conta vencida aparece como `overdue` (`finance/tests.py`)
 
-> Pendente de validar com Postgres real (Docker não instalado na máquina de dev usada até agora) — `manage.py migrate` ainda não foi confirmado de ponta a ponta.
+> Validado com Postgres 16 real em 2026-12-18: `migrate` do zero, `makemigrations --check` sem pendências, `seed_demo` e `manage.py test` ok.
 
 ## Fase 3 — API (DRF)
 - [ ] Serializers de `Product` e `Category`

@@ -40,5 +40,6 @@ Regras que não são óbvias a partir do código e devem ser respeitadas em qual
 
 ## Financeiro
 - Toda venda paga no site gera `AccountReceivable` automaticamente (signal em `finance/signals.py`, uma por pedido; editar o pedido só atualiza o valor) — nunca lançar manualmente uma receita que já existe como `Order` pago (evitar duplicidade).
-- `AccountPayable` com `due_date` no passado e `status == pending` deve aparecer como `overdue` no dashboard (calculado, não é preciso job assíncrono no MVP).
+- `AccountPayable` com `data_vencimento` no passado e `status == pending` deve aparecer como `overdue` no dashboard (calculado, não é preciso job assíncrono no MVP). Vale também para `AccountReceivable`. Vencer hoje ainda não é vencida. Contas marcadas à mão como `overdue` também contam.
+- "Receita do mês" no dashboard = contas a receber `received` com `data_vencimento` no mês corrente (para pedido pago, é a data da venda/pagamento) — inclui receitas de atacado lançadas à mão.
 - Dashboard financeiro é somente leitura — nenhuma tela de dashboard deve permitir editar valores diretamente; edição sempre pelas telas de Conta a Pagar/Receber.

@@ -13,6 +13,7 @@
 ## Painel de gestão
 - `/painel/` é o painel do Wagtail, usado pela equipe (perfil não-dev) para produtos, categorias, clientes, interações, pedidos e financeiro. Cada model aparece via `ModelViewSet` registrado no `wagtail_hooks.py` do próprio app.
 - Tela inicial do painel tem um resumo somente leitura (`cms/wagtail_hooks.py`): pedidos pendentes, vendas pagas do mês e, para quem tem permissão, contas a receber e contas a pagar vencidas.
+- **Dashboard financeiro** em `/painel/financeiro/` (menu Financeiro → Dashboard): total a receber, total a pagar, receita do mês e contas a pagar/receber vencidas. Somente leitura (só aceita GET; cada número leva à listagem onde se edita). Exige ver contas a pagar e a receber — Operador não vê. Os cálculos ficam em `finance/services.py` e são reusados pelo resumo da home.
 - Perfil **Operador** (grupo criado/atualizado a cada `migrate`, ver `cms/apps.py`): vê e cadastra produtos, clientes, interações e pedidos; sem acesso ao financeiro, a usuários nem ao `/admin/`.
 - `/admin/` (admin do Django) continua existindo para uso técnico.
 - Idioma `pt-br`, fuso `America/Sao_Paulo`.

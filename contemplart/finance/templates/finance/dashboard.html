@@ -1,0 +1,76 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load wagtailadmin_tags l10n %}
+{% comment %}
+    Somente leitura (RULES.md → Financeiro): sem formulários; cada número leva
+    à listagem onde os lançamentos são editados.
+{% endcomment %}
+
+{% block main_content %}
+    <section class="w-summary w-mt-4" aria-label="Resumo financeiro">
+        <ul class="w-summary__list">
+            <li>
+                <a href="{% url 'accountreceivable:index' %}">
+                    {% icon name="success" %}
+                    <span><strong>R$ {{ total_a_receber|floatformat:"2g" }}</strong> a receber</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'accountpayable:index' %}">
+                    {% icon name="warning" %}
+                    <span><strong>R$ {{ total_a_pagar|floatformat:"2g" }}</strong> a pagar</span>
+                </a>
+            </li>
+            <li>
+                {% icon name="date" %}
+                <span><strong>R$ {{ receita_mes|floatformat:"2g" }}</strong> recebidos em {{ hoje|date:"F/Y" }}</span>
+            </li>
+            <li>
+                {% icon name="warning" %}
+                <span><strong>{{ pagar_vencidas }}</strong> conta{{ pagar_vencidas|pluralize }} a pagar vencida{{ pagar_vencidas|pluralize }} (R$ {{ valor_pagar_vencido|floatformat:"2g" }})</span>
+            </li>
+            <li>
+                {% icon name="warning" %}
+                <span><strong>{{ receber_vencidas }}</strong> conta{{ receber_vencidas|pluralize }} a receber vencida{{ receber_vencidas|pluralize }} (R$ {{ valor_receber_vencido|floatformat:"2g" }})</span>
+            </li>
+        </ul>
+    </section>
+
+    <h2>Contas a pagar vencidas</h2>
+    {% if lista_pagar_vencidas %}
+        <table class="listing">
+            <thead><tr><th>Descrição</th><th>Categoria</th><th>Vencimento</th><th>Valor</th></tr></thead>
+            <tbody>
+                {% for conta in lista_pagar_vencidas %}
+                    <tr>
+                        <td><a href="{% url 'accountpayable:edit' conta.pk|unlocalize %}">{{ conta.descricao }}</a></td>
+                        <td>{{ conta.get_categoria_display }}</td>
+                        <td>{{ conta.data_vencimento|date:"d/m/Y" }}</td>
+                        <td>R$ {{ conta.valor|floatformat:"2g" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if pagar_vencidas > lista_pagar_vencidas|length %}<p>Mostrando as {{ lista_pagar_vencidas|length }} mais antigas.</p>{% endif %}
+    {% else %}
+        <p>Nenhuma conta a pagar vencida.</p>
+    {% endif %}
+
+    <h2>Contas a receber vencidas</h2>
+    {% if lista_receber_vencidas %}
+        <table class="listing">
+            <thead><tr><th>Descrição</th><th>Vencimento</th><th>Valor</th></tr></thead>
+            <tbody>
+                {% for conta in lista_receber_vencidas %}
+                    <tr>
+                        <td><a href="{% url 'accountreceivable:edit' conta.pk|unlocalize %}">{{ conta.descricao }}</a></td>
+                        <td>{{ conta.data_vencimento|date:"d/m/Y" }}</td>
+                        <td>R$ {{ conta.valor|floatformat:"2g" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if receber_vencidas > lista_receber_vencidas|length %}<p>Mostrando as {{ lista_receber_vencidas|length }} mais antigas.</p>{% endif %}
+    {% else %}
+        <p>Nenhuma conta a receber vencida.</p>
+    {% endif %}
+{% endblock %}
